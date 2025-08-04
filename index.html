@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Finance App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="pageTitle">
+    <span id="backArrow" class="back-arrow hidden" onclick="goBack()">←</span>
+    <span id="titleText">
+      <span id="titleCategory">Accueil</span>
+      <span id="titleMonthYear"></span>
+    </span>
+    <span id="homeIcon" class="home-icon hidden" onclick="showPage('accueil', 'Accueil')">🏠</span>
+  </header>
+  <div id="accueil" class="section">
+    <div class="card" onclick="openCurrentMonthDetail()">
+      <div class="icon">💳</div>
+      <div class="card-content">
+        <div class="label">Courant</div>
+        <div class="amount" id="balanceCourant">0€</div>
+      </div>
+    </div>
+    <div class="card" onclick="showPage('globalEpargneDeborah', 'Vue globale', ['Épargne Deborah'])">
+      <div class="icon">💰</div>
+      <div class="card-content">
+        <div class="label">Épargne Deborah</div>
+        <div class="amount" id="balanceEpargneDeborah">0€</div>
+      </div>
+    </div>
+    <div class="card" onclick="showPage('globalEpargneJordan', 'Vue globale', ['Épargne Jordan'])">
+      <div class="icon">💰</div>
+      <div class="card-content">
+        <div class="label">Épargne Jordan</div>
+        <div class="amount" id="balanceEpargneJordan">0€</div>
+      </div>
+    </div>
+    <div class="card" onclick="showPage('globalEpargneCommun', 'Vue globale', ['Épargne Commun'])">
+      <div class="icon">💰</div>
+      <div class="card-content">
+        <div class="label">Épargne Commun</div>
+        <div class="amount" id="balanceEpargneCommun">0€</div>
+      </div>
+    </div>
+    <div class="button" onclick="toggleTransactionPopup()">➕ Ajouter une transaction</div>
+    <div class="date-display" id="todayDate"></div>
+  </div>
+  <div id="mois" class="section hidden">
+    <select id="yearSelect" onchange="renderMonths()" style="font-size: 1.1rem; text-align: center; margin: auto; display: block; width: auto; padding: 0.3rem 1rem;"></select>
+    <div class="months-grid" id="monthsGrid"></div>
+  </div>
+  <div id="detailMois" class="section hidden">
+    <div id="monthCategoryList"></div>
+  </div>
+  <div id="detailCategorie" class="section hidden">
+    <div id="categoryDetailContent"></div>
+  </div>
+  <div id="globalEpargneDeborah" class="section hidden">
+    <div id="globalEpargneDeborahContent">
+      <div class="total-amount">Montant total = <span class="amount-epargne" id="globalEpargneDeborahAmount">0€</span></div>
+      <div class="initial-amount">
+        <span class="category-name">Montant initial</span>
+        <span class="amount-epargne" id="globalEpargneDeborahAmountInitial">0€</span>
+      </div>
+      <div class="epargne-deborah-amount" onclick="showPage('allEpargneDeborahTransactions', 'Épargne Deborah')">
+        <span class="category-name">Épargne Deborah</span>
+        <span class="amount-epargne" id="globalEpargneDeborahTransactions">0€</span>
+      </div>
+      <div class="paye-avec-epargne-deborah-amount" onclick="showPage('allPayeAvecEpargneDeborahTransactions', 'Payé avec épargne Deborah')">
+        <span class="category-name">Payé avec épargne Deborah</span>
+        <span class="amount-other" id="globalPayeAvecEpargneDeborahTransactions">0€</span>
+      </div>
+    </div>
+  </div>
+  <div id="allEpargneDeborahTransactions" class="section hidden">
+    <div id="allEpargneDeborahTransactionsContent"></div>
+  </div>
+  <div id="allPayeAvecEpargneDeborahTransactions" class="section hidden">
+    <div id="allPayeAvecEpargneDeborahTransactionsContent"></div>
+  </div>
+  <div id="globalEpargneJordan" class="section hidden">
+    <div id="globalEpargneJordanContent">
+      <div class="total-amount">Montant total = <span class="amount-epargne" id="globalEpargneJordanAmount">0€</span></div>
+      <div class="initial-amount">
+        <span class="category-name">Montant initial</span>
+        <span class="amount-epargne" id="globalEpargneJordanAmountInitial">0€</span>
+      </div>
+      <div class="epargne-jordan-amount" onclick="showPage('allEpargneJordanTransactions', 'Épargne Jordan')">
+        <span class="category-name">Épargne Jordan</span>
+        <span class="amount-epargne" id="globalEpargneJordanTransactions">0€</span>
+      </div>
+      <div class="paye-avec-epargne-jordan-amount" onclick="showPage('allPayeAvecEpargneJordanTransactions', 'Payé avec épargne Jordan')">
+        <span class="category-name">Payé avec épargne Jordan</span>
+        <span class="amount-other" id="globalPayeAvecEpargneJordanTransactions">0€</span>
+      </div>
+    </div>
+  </div>
+  <div id="allEpargneJordanTransactions" class="section hidden">
+    <div id="allEpargneJordanTransactionsContent"></div>
+  </div>
+  <div id="allPayeAvecEpargneJordanTransactions" class="section hidden">
+    <div id="allPayeAvecEpargneJordanTransactionsContent"></div>
+  </div>
+  <div id="globalEpargneCommun" class="section hidden">
+    <div id="globalEpargneCommunContent">
+      <div class="total-amount">Montant total = <span class="amount-epargne" id="globalEpargneCommunAmount">0€</span></div>
+      <div class="initial-amount">
+        <span class="category-name">Montant initial</span>
+        <span class="amount-epargne" id="globalEpargneCommunAmountInitial">0€</span>
+      </div>
+      <div class="epargne-commun-amount" onclick="showPage('allEpargneCommunTransactions', 'Épargne Commun')">
+        <span class="category-name">Épargne Commun</span>
+        <span class="amount-epargne" id="globalEpargneCommunTransactions">0€</span>
+      </div>
+      <div class="paye-avec-epargne-commun-amount" onclick="showPage('allPayeAvecEpargneCommunTransactions', 'Payé avec épargne Commun')">
+        <span class="category-name">Payé avec épargne Commun</span>
+        <span class="amount-other" id="globalPayeAvecEpargneCommunTransactions">0€</span>
+      </div>
+    </div>
+  </div>
+  <div id="allEpargneCommunTransactions" class="section hidden">
+    <div id="allEpargneCommunTransactionsContent"></div>
+  </div>
+  <div id="allPayeAvecEpargneCommunTransactions" class="section hidden">
+    <div id="allPayeAvecEpargneCommunTransactionsContent"></div>
+  </div>
+  <div id="parametres" class="section hidden">
+    <h2>Paramètres</h2>
+    <h3>Montants initiaux des comptes d'épargne</h3>
+    <label for="initialEpargneJordan">Épargne Jordan</label>
+    <input type="text" id="initialEpargneJordan" placeholder="Montant en €" readonly onclick="toggleNumericKeyboard('initialEpargneJordan')" />
+    <label for="initialEpargneDeborah">Épargne Deborah</label>
+    <input type="text" id="initialEpargneDeborah" placeholder="Montant en €" readonly onclick="toggleNumericKeyboard('initialEpargneDeborah')" />
+    <label for="initialEpargneCommun">Épargne Commun</label>
+    <input type="text" id="initialEpargneCommun" placeholder="Montant en €" readonly onclick="toggleNumericKeyboard('initialEpargneCommun')" />
+    <button class="button" onclick="saveInitialBalances()">Enregistrer les montants initiaux</button>
+    <h3>Raisons pour Rentrée</h3>
+    <label for="newReasonRentreeInput">Nouvelle raison :</label>
+    <input type="text" id="newReasonRentreeInput" placeholder="Entrez une raison pour Rentrée" />
+    <button class="button" onclick="addReason('rentree')">Ajouter</button>
+    <ul id="reasonListRentree"></ul>
+    <h3>Raisons pour Dépenses fixes</h3>
+    <label for="newReasonDepensesFixesInput">Nouvelle raison :</label>
+    <input type="text" id="newReasonDepensesFixesInput" placeholder="Entrez une raison pour Dépenses fixes" />
+    <button class="button" onclick="addReason('depensesFixes')">Ajouter</button>
+    <ul id="reasonListDepensesFixes"></ul>
+  </div>
+  <div id="transactionPopup" class="form-popup-overlay" onclick="closePopupOutside(event)">
+    <div class="form-popup" onclick="event.stopPropagation()">
+      <div class="close-btn" onclick="toggleTransactionPopup()">✖</div>
+      <label for="dateInput">Date</label>
+      <div style="display: flex; align-items: center;">
+        <input type="date" id="dateInput" />
+        <button class="next-month-btn" onclick="setNextMonth()">🙆‍♀️🤑💸</button>
+      </div>
+      <div>
+        <label for="categoryInput" style="display: block; text-align: left;">Catégorie</label>
+        <select id="categoryInput" onchange="updateReasonField()">
+          <option value="Rentrée">Rentrée</option>
+          <option value="Épargne Deborah">Épargne Deborah</option>
+          <option value="Épargne Jordan">Épargne Jordan</option>
+          <option value="Épargne Commun">Épargne Commun</option>
+          <option value="Dépenses fixes">Dépenses fixes</option>
+          <option value="Courses">Courses</option>
+          <option value="Extra">Extra</option>
+          <option value="Cadeau">Cadeau</option>
+          <option value="Payé avec épargne Jordan">Payé avec épargne Jordan</option>
+          <option value="Payé avec épargne Deborah">Payé avec épargne Deborah</option>
+          <option value="Payé avec épargne Commun">Payé avec épargne Commun</option>
+        </select>
+      </div>
+      <label for="reasonInput">Raison</label>
+      <div id="reasonContainer">
+        <textarea id="reasonInput" placeholder="Pourquoi ?"></textarea>
+      </div>
+      <label for="amountInput">Montant</label>
+      <input type="text" id="amountInput" placeholder="Montant en €" readonly onclick="toggleNumericKeyboard('amountInput')" />
+      <div class="button" onclick="saveTransaction()">✅ Enregistrer</div>
+    </div>
+  </div>
+  <div id="numericKeyboardPopup" class="form-popup-overlay">
+    <div class="form-popup" style="max-width: 300px; padding: 1rem;">
+      <div id="numericDisplay" style="margin-bottom: 1rem; font-size: 1.2rem; text-align: left;"></div>
+      <div class="numeric-keyboard">
+        <div class="numeric-key" data-value="1">1</div>
+        <div class="numeric-key" data-value="2">2</div>
+        <div class="numeric-key" data-value="3">3</div>
+        <div class="numeric-key" data-value="4">4</div>
+        <div class="numeric-key" data-value="5">5</div>
+        <div class="numeric-key" data-value="6">6</div>
+        <div class="numeric-key" data-value="7">7</div>
+        <div class="numeric-key" data-value="8">8</div>
+        <div class="numeric-key" data-value="9">9</div>
+        <div class="numeric-key" data-value="C">C</div>
+        <div class="numeric-key" data-value="0">0</div>
+        <div class="numeric-key" data-value=",">,</div>
+      </div>
+      <div style="display: flex; justify-content: center; margin-top: 1rem;">
+        <button id="keyboardCloseBtn" onclick="closeNumericKeyboard()">Fermer</button>
+        <button id="keyboardOkBtn" onclick="confirmNumericInput()">Ok</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div onclick="showPage('mois', '📆 Mois')">📆 Mois</div>
+    <div onclick="showPage('parametres', '⚙️ Paramètres')">⚙️ Paramètres</div>
+  </div>
+  <div id="successMessage" class="success-message">Transaction enregistrée !</div>
+
+  <script>
+    let reasonsRentree = ["Salaire Jordan", "Salaire Deborah"];
+    let reasonsDepensesFixes = [
+      "Tel. + Internet", "Mutuelle Jordan", "Mutuelle Deborah", "Essence Jordan",
+      "Essence Deborah", "Syndicat Jordan", "Syndicat Deborah", "Assurance vie",
+      "Assurance maison", "Electricité", "Eau", "Prêt maison", "Prêt panneau"
+    ];
+    let transactionsByMonth = {};
+    let dataByMonth = {};
+    let initialBalances = {
+      "Épargne Jordan": 0,
+      "Épargne Deborah": 0,
+      "Épargne Commun": 0
+    };
+    const categories = [
+      "Rentrée", "Épargne Deborah", "Épargne Jordan", "Épargne Commun",
+      "Dépenses fixes", "Courses", "Extra", "Cadeau",
+      "Payé avec épargne Jordan", "Payé avec épargne Deborah", "Payé avec épargne Commun"
+    ];
+    let navigationHistory = [];
+
+    function getMonthNumber(monthName) {
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+      return months.indexOf(monthName.toLowerCase()) + 1;
+    }
+
+    function saveData() {
+      localStorage.setItem('transactionsByMonth', JSON.stringify(transactionsByMonth));
+      localStorage.setItem('dataByMonth', JSON.stringify(dataByMonth));
+      localStorage.setItem('reasonsRentree', JSON.stringify(reasonsRentree));
+      localStorage.setItem('reasonsDepensesFixes', JSON.stringify(reasonsDepensesFixes));
+      localStorage.setItem('initialBalances', JSON.stringify(initialBalances));
+    }
+
+    function loadData() {
+      transactionsByMonth = JSON.parse(localStorage.getItem('transactionsByMonth')) || {};
+      dataByMonth = JSON.parse(localStorage.getItem('dataByMonth')) || {};
+      reasonsRentree = JSON.parse(localStorage.getItem('reasonsRentree')) || ["Salaire Jordan", "Salaire Deborah"];
+      reasonsDepensesFixes = JSON.parse(localStorage.getItem('reasonsDepensesFixes')) || [
+        "Tel. + Internet", "Mutuelle Jordan", "Mutuelle Deborah", "Essence Jordan",
+        "Essence Deborah", "Syndicat Jordan", "Syndicat Deborah", "Assurance vie",
+        "Assurance maison", "Electricité", "Eau", "Prêt maison", "Prêt panneau"
+      ];
+      initialBalances = JSON.parse(localStorage.getItem('initialBalances')) || {
+        "Épargne Jordan": 0, "Épargne Deborah": 0, "Épargne Commun": 0
+      };
+      document.getElementById('initialEpargneJordan').value = initialBalances["Épargne Jordan"].toFixed(2);
+      document.getElementById('initialEpargneDeborah').value = initialBalances["Épargne Deborah"].toFixed(2);
+      document.getElementById('initialEpargneCommun').value = initialBalances["Épargne Commun"].toFixed(2);
+    }
+
+    function showTodayDate() {
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('fr-FR', { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('todayDate').textContent = dateStr;
+    }
+
+    function showPage(id, title, extra) {
+      if (navigationHistory.length === 0 || navigationHistory[navigationHistory.length - 1].id !== id) {
+        navigationHistory.push({ id: id, title: title, extra: extra });
+      }
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      const page = document.getElementById(id);
+      if (page) page.classList.remove('hidden');
+      const titleCategory = document.getElementById('titleCategory');
+      const titleMonthYear = document.getElementById('titleMonthYear');
+      if (id === 'detailCategorie' && extra) {
+        titleCategory.textContent = extra[0];
+        titleMonthYear.textContent = extra[1];
+      } else if (id === 'globalEpargneDeborah' && extra) {
+        titleCategory.textContent = title;
+        titleMonthYear.textContent = extra[0];
+      } else if (id === 'globalEpargneJordan' && extra) {
+        titleCategory.textContent = title;
+        titleMonthYear.textContent = extra[0];
+      } else if (id === 'globalEpargneCommun' && extra) {
+        titleCategory.textContent = title;
+        titleMonthYear.textContent = extra[0];
+      } else if (id === 'allEpargneDeborahTransactions') {
+        titleCategory.textContent = 'Épargne Deborah';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllEpargneDeborahTransactions();
+      } else if (id === 'allPayeAvecEpargneDeborahTransactions') {
+        titleCategory.textContent = 'Payé avec épargne Deborah';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllPayeAvecEpargneDeborahTransactions();
+      } else if (id === 'allEpargneJordanTransactions') {
+        titleCategory.textContent = 'Épargne Jordan';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllEpargneJordanTransactions();
+      } else if (id === 'allPayeAvecEpargneJordanTransactions') {
+        titleCategory.textContent = 'Payé avec épargne Jordan';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllPayeAvecEpargneJordanTransactions();
+      } else if (id === 'allEpargneCommunTransactions') {
+        titleCategory.textContent = 'Épargne Commun';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllEpargneCommunTransactions();
+      } else if (id === 'allPayeAvecEpargneCommunTransactions') {
+        titleCategory.textContent = 'Payé avec épargne Commun';
+        titleMonthYear.textContent = '';
+        loadData();
+        openAllPayeAvecEpargneCommunTransactions();
+      } else {
+        titleCategory.textContent = title;
+        titleMonthYear.textContent = '';
+      }
+      if (id === 'accueil') {
+        navigationHistory = [{id: 'accueil', title: 'Accueil'}];
+      }
+      if (id === 'accueil') {
+        document.getElementById('backArrow').classList.add('hidden');
+        document.getElementById('homeIcon').classList.add('hidden');
+      } else {
+        document.getElementById('backArrow').classList.remove('hidden');
+        document.getElementById('homeIcon').classList.remove('hidden');
+      }
+      if (id === 'accueil') {
+        loadData();
+        showTodayDate();
+        updateBalances();
+      } else if (id === 'mois') {
+        loadData();
+        const yearSelect = document.getElementById('yearSelect');
+        const currentYear = new Date().getFullYear();
+        const selectedYear = yearSelect.value;
+        const yearsWithData = [...new Set(Object.keys(dataByMonth).map(key => parseInt(key.split('-')[0])))];
+        if (!yearsWithData.includes(currentYear)) {
+          yearsWithData.push(currentYear);
+        }
+        yearsWithData.sort((a, b) => a - b);
+        yearSelect.innerHTML = '';
+        yearsWithData.forEach(year => {
+          const opt = document.createElement('option');
+          opt.value = year;
+          opt.textContent = year;
+          if (year === currentYear) {
+            opt.selected = true;
+          } else if (year === parseInt(selectedYear) && year !== currentYear) {
+            opt.selected = true;
+          }
+          yearSelect.appendChild(opt);
+        });
+        renderMonths();
+      } else if (id === 'parametres') {
+        loadData();
+        updateReasonLists();
+      } else if (id === 'globalEpargneDeborah') {
+        loadData();
+        updateBalances();
+        document.getElementById('globalEpargneDeborahAmount').textContent = document.getElementById('balanceEpargneDeborah').textContent;
+        document.getElementById('globalEpargneDeborahAmountInitial').textContent = `${initialBalances["Épargne Deborah"].toFixed(2)}€`;
+        let totalEpargneDeborah = 0;
+        let totalPayeAvecEpargneDeborah = 0;
+        Object.keys(dataByMonth).forEach(monthKey => {
+          if (dataByMonth[monthKey]["Épargne Deborah"]) {
+            totalEpargneDeborah += dataByMonth[monthKey]["Épargne Deborah"];
+          }
+          if (dataByMonth[monthKey]["Payé avec épargne Deborah"]) {
+            totalPayeAvecEpargneDeborah += dataByMonth[monthKey]["Payé avec épargne Deborah"];
+          }
+        });
+        document.getElementById('globalEpargneDeborahTransactions').textContent = `${totalEpargneDeborah.toFixed(2)}€`;
+        document.getElementById('globalPayeAvecEpargneDeborahTransactions').textContent = `${totalPayeAvecEpargneDeborah.toFixed(2)}€`;
+      } else if (id === 'globalEpargneJordan') {
+        loadData();
+        updateBalances();
+        document.getElementById('globalEpargneJordanAmount').textContent = document.getElementById('balanceEpargneJordan').textContent;
+        document.getElementById('globalEpargneJordanAmountInitial').textContent = `${initialBalances["Épargne Jordan"].toFixed(2)}€`;
+        let totalEpargneJordan = 0;
+        let totalPayeeAvecEpargneJordan = 0;
+        Object.keys(dataByMonth).forEach(monthKey => {
+          if (dataByMonth[monthKey]["Épargne Jordan"]) {
+            totalEpargneJordan += dataByMonth[monthKey]["Épargne Jordan"];
+          }
+          if (dataByMonth[monthKey]["Payé avec épargne Jordan"]) {
+            totalPayeAvecEpargneJordan += dataByMonth[monthKey]["Payé avec épargne Jordan"];
+          }
+        });
+        document.getElementById('globalEpargneJordanTransactions').textContent = `${totalEpargneJordan.toFixed(2)}€`;
+        document.getElementById('globalPayeAvecEpargneJordanTransactions').textContent = `${totalPayeAvecEpargneJordan.toFixed(2)}€`;
+      } else if (id === 'globalEpargneCommun') {
+        loadData();
+        updateBalances();
+        document.getElementById('globalEpargneCommunAmount').textContent = document.getElementById('balanceEpargneCommun').textContent;
+        document.getElementById('globalEpargneCommunAmountInitial').textContent = `${initialBalances["Épargne Commun"].toFixed(2)}€`;
+        let totalEpargneCommun = 0;
+        let totalPayeAvecEpargneCommun = 0;
+        Object.keys(dataByMonth).forEach(monthKey => {
+          if (dataByMonth[monthKey]["Épargne Commun"]) {
+            totalEpargneCommun += dataByMonth[monthKey]["Épargne Commun"];
+          }
+          if (dataByMonth[monthKey]["Payé avec épargne Commun"]) {
+            totalPayeAvecEpargneCommun += dataByMonth[monthKey]["Payé avec épargne Commun"];
+          }
+        });
+        document.getElementById('globalEpargneCommunTransactions').textContent = `${totalEpargneCommun.toFixed(2)}€`;
+        document.getElementById('globalPayeAvecEpargneCommunTransactions').textContent = `${totalPayeAvecEpargneCommun.toFixed(2)}€`;
+      }
+    }
+
+    function openCurrentMonthDetail() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const monthKey = `${year}-${month}`;
+      loadData();
+      openMonthDetail(monthKey);
+    }
+
+    function goBack() {
+      if (navigationHistory.length > 1) {
+        navigationHistory.pop();
+        const prevPage = navigationHistory[navigationHistory.length - 1];
+        navigationHistory.pop(); // Pop again to avoid re-adding to history
+        if (prevPage.id === 'detailMois') {
+          const [monthName, year] = prevPage.title.split(' ');
+          const monthNumber = getMonthNumber(monthName);
+          const monthKey = `${year}-${monthNumber.toString().padStart(2, '0')}`;
+          openMonthDetail(monthKey);
+        } else if (prevPage.id === 'detailCategorie') {
+          const [category, monthYear] = prevPage.extra;
+          const [monthName, year] = monthYear.split(' ');
+          const monthNumber = getMonthNumber(monthName);
+          const monthKey = `${year}-${monthNumber.toString().padStart(2, '0')}`;
+          openCategoryDetail(monthKey, category);
+        } else if (prevPage.id === 'allEpargneDeborahTransactions') {
+          openAllEpargneDeborahTransactions();
+        } else if (prevPage.id === 'allPayeAvecEpargneDeborahTransactions') {
+          openAllPayeAvecEpargneDeborahTransactions();
+        } else if (prevPage.id === 'allEpargneJordanTransactions') {
+          openAllEpargneJordanTransactions();
+        } else if (prevPage.id === 'allPayeAvecEpargneJordanTransactions') {
+          openAllPayeAvecEpargneJordanTransactions();
+        } else if (prevPage.id === 'allEpargneCommunTransactions') {
+          openAllEpargneCommunTransactions();
+        } else if (prevPage.id === 'allPayeAvecEpargneCommunTransactions') {
+          openAllPayeAvecEpargneCommunTransactions();
+        } else {
+          showPage(prevPage.id, prevPage.title, prevPage.extra);
+        }
+      } else {
+        showPage('accueil', 'Accueil');
+      }
+    }
+
+    function toggleTransactionPopup() {
+      const popup = document.getElementById('transactionPopup');
+      if (popup.style.display === 'flex') {
+        popup.style.display = 'none';
+        resetForm();
+      } else {
+        popup.style.display = 'flex';
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        document.getElementById('dateInput').value = `${year}-${month}-${day}`;
+        updateReasonField();
+      }
+      document.getElementById('numericKeyboardPopup').style.display = 'none'; // Ensure numeric keyboard is closed
+    }
+
+    function closePopupOutside(event) {
+      if (event.target.id === 'transactionPopup') toggleTransactionPopup();
+    }
+
+    function resetForm() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      document.getElementById('dateInput').value = `${year}-${month}-${day}`;
+      document.getElementById('categoryInput').selectedIndex = 0;
+      document.getElementById('amountInput').value = '';
+      document.getElementById('reasonInput').value = '';
+      updateReasonField();
+    }
+
+    function renderMonths() {
+      const year = document.getElementById('yearSelect').value;
+      const monthsGrid = document.getElementById('monthsGrid');
+      monthsGrid.innerHTML = '';
+      const today = new Date();
+      const currentYear = today.getFullYear().toString();
+      const currentMonth = (today.getMonth() + 1).toString().padStart(2, '0');
+      for (let m = 1; m <= 12; m++) {
+        const monthKey = `${year}-${m.toString().padStart(2, '0')}`;
+        const hasData = dataByMonth[monthKey] && Object.values(dataByMonth[monthKey]).some(amount => amount > 0);
+        const isCurrentMonth = (year === currentYear && m.toString().padStart(2, '0') === currentMonth);
+        const btn = document.createElement('div');
+        btn.className = 'month-btn' + (hasData ? ' month-has-data' : '') + (isCurrentMonth ? ' month-current' : '');
+        const monthName = new Date(year, m - 1).toLocaleString('fr-FR', { month: 'long' });
+        btn.textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+        btn.onclick = () => openMonthDetail(monthKey);
+        monthsGrid.appendChild(btn);
+      }
+    }
+
+    function openMonthDetail(monthKey) {
+      const year = monthKey.split('-')[0];
+      const monthNumber = parseInt(monthKey.split('-')[1], 10) - 1;
+      const monthNameRaw = new Date(year, monthNumber).toLocaleString('fr-FR', { month: 'long' });
+      const monthName = monthNameRaw.charAt(0).toUpperCase() + monthNameRaw.slice(1);
+      const monthYear = `${monthName} ${year}`;
+      const container = document.getElementById('monthCategoryList');
+      container.innerHTML = '';
+      const catData = dataByMonth[monthKey] || {};
+      categories.forEach(cat => {
+        const val = catData[cat] || 0;
+        const line = document.createElement('div');
+        line.className = 'category-line';
+        let amountClass = 'amount-other';
+        if (cat === 'Rentrée') amountClass = 'amount-rentree';
+        else if (cat === 'Épargne Deborah' || cat === 'Épargne Jordan' || cat === 'Épargne Commun') amountClass = 'amount-epargne';
+        line.innerHTML = `<span class="category-name">${cat}</span><span class="${amountClass}">${val.toFixed(2)} €</span>`;
+        line.onclick = () => openCategoryDetail(monthKey, cat);
+        container.appendChild(line);
+      });
+      showPage('detailMois', monthYear);
+    }
+
+    function openCategoryDetail(monthKey, category) {
+      const year = monthKey.split('-')[0];
+      const monthNumber = parseInt(monthKey.split('-')[1], 10) - 1;
+      const monthNameRaw = new Date(year, monthNumber).toLocaleString('fr-FR', { month: 'long' });
+      const monthName = monthNameRaw.charAt(0).toUpperCase() + monthNameRaw.slice(1);
+      const monthYear = `${monthName} ${year}`;
+      const container = document.getElementById('categoryDetailContent');
+      container.innerHTML = '';
+      const catData = dataByMonth[monthKey] || {};
+      const amount = catData[category] || 0;
+      let amountClass = 'amount-other';
+      if (category === 'Rentrée') amountClass = 'amount-rentree';
+      else if (category === 'Épargne Deborah' || category === 'Épargne Jordan' || category === 'Épargne Commun') amountClass = 'amount-epargne';
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="${amountClass}">${amount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      const transactions = (transactionsByMonth[monthKey] && transactionsByMonth[monthKey][category]) || [];
+      if (transactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        transactions.forEach((transaction, index) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${monthKey}', '${category}', ${index}, 'detailCategorie')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+      showPage('detailCategorie', '', [category, monthYear]);
+    }
+
+    function openAllEpargneDeborahTransactions() {
+      const container = document.getElementById('allEpargneDeborahTransactionsContent');
+      if (!container) {
+        console.error('Container #allEpargneDeborahTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Épargne Deborah"]) {
+          transactionsByMonth[monthKey]["Épargne Deborah"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-epargne">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Épargne Deborah', ${transaction.index}, 'allEpargneDeborahTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function openAllPayeAvecEpargneDeborahTransactions() {
+      const container = document.getElementById('allPayeAvecEpargneDeborahTransactionsContent');
+      if (!container) {
+        console.error('Container #allPayeAvecEpargneDeborahTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Payé avec épargne Deborah"]) {
+          transactionsByMonth[monthKey]["Payé avec épargne Deborah"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-other">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Payé avec épargne Deborah', ${transaction.index}, 'allPayeAvecEpargneDeborahTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function openAllEpargneJordanTransactions() {
+      const container = document.getElementById('allEpargneJordanTransactionsContent');
+      if (!container) {
+        console.error('Container #allEpargneJordanTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Épargne Jordan"]) {
+          transactionsByMonth[monthKey]["Épargne Jordan"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-epargne">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Épargne Jordan', ${transaction.index}, 'allEpargneJordanTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function openAllPayeAvecEpargneJordanTransactions() {
+      const container = document.getElementById('allPayeAvecEpargneJordanTransactionsContent');
+      if (!container) {
+        console.error('Container #allPayeAvecEpargneJordanTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Payé avec épargne Jordan"]) {
+          transactionsByMonth[monthKey]["Payé avec épargne Jordan"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-other">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Payé avec épargne Jordan', ${transaction.index}, 'allPayeAvecEpargneJordanTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function openAllEpargneCommunTransactions() {
+      const container = document.getElementById('allEpargneCommunTransactionsContent');
+      if (!container) {
+        console.error('Container #allEpargneCommunTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Épargne Commun"]) {
+          transactionsByMonth[monthKey]["Épargne Commun"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-epargne">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Épargne Commun', ${transaction.index}, 'allEpargneCommunTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function openAllPayeAvecEpargneCommunTransactions() {
+      const container = document.getElementById('allPayeAvecEpargneCommunTransactionsContent');
+      if (!container) {
+        console.error('Container #allPayeAvecEpargneCommunTransactionsContent not found');
+        return;
+      }
+      container.innerHTML = '';
+      let totalAmount = 0;
+      const allTransactions = [];
+      Object.keys(transactionsByMonth).forEach(monthKey => {
+        if (transactionsByMonth[monthKey] && transactionsByMonth[monthKey]["Payé avec épargne Commun"]) {
+          transactionsByMonth[monthKey]["Payé avec épargne Commun"].forEach((transaction, index) => {
+            allTransactions.push({ ...transaction, monthKey, index });
+            totalAmount += transaction.amount;
+          });
+        }
+      });
+      allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const totalDiv = document.createElement('div');
+      totalDiv.innerHTML = `Montant total = <span class="amount-other">${totalAmount.toFixed(2)} €</span>`;
+      container.appendChild(totalDiv);
+      const table = document.createElement('table');
+      table.className = 'transaction-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Raison</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody id="transactionTableBody"></tbody>
+      `;
+      container.appendChild(table);
+      const tbody = table.querySelector('#transactionTableBody');
+      if (allTransactions.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = '<td colspan="3" style="text-align: center;">Aucune transaction</td>';
+        tbody.appendChild(row);
+      } else {
+        allTransactions.forEach((transaction, displayIndex) => {
+          const row = document.createElement('tr');
+          const dateFormatted = new Date(transaction.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          row.innerHTML = `
+            <td>${dateFormatted}</td>
+            <td>${transaction.reason}</td>
+            <td class="amount-cell">${transaction.amount.toFixed(2)} € <span class="delete-btn" onclick="deleteTransaction('${transaction.monthKey}', 'Payé avec épargne Commun', ${transaction.index}, 'allPayeAvecEpargneCommunTransactions')">✖</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+    }
+
+    function deleteTransaction(monthKey, category, index, sourcePage) {
+      if (confirm('Voulez-vous vraiment supprimer cette transaction ?')) {
+        if (!transactionsByMonth[monthKey] || !transactionsByMonth[monthKey][category]) {
+          console.error(`Transaction not found for monthKey: ${monthKey}, category: ${category}, index: ${index}`);
+          return;
+        }
+        const transaction = transactionsByMonth[monthKey][category][index];
+        transactionsByMonth[monthKey][category].splice(index, 1);
+        dataByMonth[monthKey][category] = (dataByMonth[monthKey][category] || 0) - transaction.amount;
+        if (dataByMonth[monthKey][category] <= 0) delete dataByMonth[monthKey][category];
+        if (Object.keys(dataByMonth[monthKey]).length === 0) delete dataByMonth[monthKey];
+        if (transactionsByMonth[monthKey][category].length === 0) delete transactionsByMonth[monthKey][category];
+        if (Object.keys(transactionsByMonth[monthKey]).length === 0) delete transactionsByMonth[monthKey];
+        saveData();
+        updateBalances();
+        renderMonths();
+        if (sourcePage === 'detailCategorie') {
+          const titleMonthYear = document.getElementById('titleMonthYear').textContent;
+          const [monthName, year] = titleMonthYear.split(' ');
+          const monthNumber = getMonthNumber(monthName);
+          const monthKeyForCategory = `${year}-${monthNumber.toString().padStart(2, '0')}`;
+          openCategoryDetail(monthKeyForCategory, category);
+        } else if (sourcePage === 'allEpargneDeborahTransactions') {
+          openAllEpargneDeborahTransactions();
+        } else if (sourcePage === 'allPayeAvecEpargneDeborahTransactions') {
+          openAllPayeAvecEpargneDeborahTransactions();
+        } else if (sourcePage === 'allEpargneJordanTransactions') {
+          openAllEpargneJordanTransactions();
+        } else if (sourcePage === 'allPayeAvecEpargneJordanTransactions') {
+          openAllPayeAvecEpargneJordanTransactions();
+        } else if (sourcePage === 'allEpargneCommunTransactions') {
+          openAllEpargneCommunTransactions();
+        } else if (sourcePage === 'allPayeAvecEpargneCommunTransactions') {
+          openAllPayeAvecEpargneCommunTransactions();
+        }
+      }
+    }
+
+    function deleteReason(categoryType, reason) {
+      if (confirm(`Voulez-vous vraiment supprimer la raison "${reason}" ?`)) {
+        const reasonsList = categoryType === 'rentree' ? reasonsRentree : reasonsDepensesFixes;
+        const index = reasonsList.indexOf(reason);
+        if (index !== -1) {
+          reasonsList.splice(index, 1);
+          saveData();
+          updateReasonLists();
+          if (!document.getElementById('parametres').classList.contains('hidden')) updateReasonField();
+        }
+      }
+    }
+
+    let currentInput = '';
+    let currentInputField = '';
+
+    function toggleNumericKeyboard(inputField) {
+      const keyboardPopup = document.getElementById('numericKeyboardPopup');
+      if (keyboardPopup.style.display === 'flex') {
+        keyboardPopup.style.display = 'none';
+        currentInput = '';
+      } else {
+        currentInputField = inputField;
+        currentInput = document.getElementById(currentInputField).value.replace('.', ',') || '';
+        document.getElementById('numericDisplay').textContent = currentInput;
+        keyboardPopup.style.display = 'flex';
+      }
+    }
+
+    function addToDisplay(value) {
+      if (value === ',' && currentInput.includes(',')) {
+        return;
+      }
+      if (currentInput.includes(',')) {
+        const decimalPart = currentInput.split(',')[1];
+        if (decimalPart.length >= 2) {
+          return;
+        }
+      }
+      currentInput += value;
+      document.getElementById('numericDisplay').textContent = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '';
+      document.getElementById('numericDisplay').textContent = '';
+    }
+
+    function confirmNumericInput() {
+      const formattedInput = currentInput.replace(',', '.');
+      if (currentInputField && document.getElementById(currentInputField)) {
+        document.getElementById(currentInputField).value = formattedInput || '';
+      }
+      closeNumericKeyboard();
+    }
+
+    function closeNumericKeyboard() {
+      document.getElementById('numericKeyboardPopup').style.display = 'none';
+      currentInputField = '';
+      currentInput = '';
+      document.getElementById('numericDisplay').textContent = '';
+    }
+
+    function setNextMonth() {
+      const dateInput = document.getElementById('dateInput');
+      let date = new Date(dateInput.value || new Date());
+      date.setMonth(date.getMonth() + 1);
+      date.setDate(1);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      dateInput.value = `${year}-${month}-${day}`;
+    }
+    function updateReasonField() {
+      const categoryInput = document.getElementById('categoryInput').value;
+      const reasonContainer = document.getElementById('reasonContainer');
+      const isSpecialCategory = ['Rentrée', 'Dépenses fixes'].includes(categoryInput);
+      if (isSpecialCategory) {
+        let select = reasonContainer.querySelector('select');
+        if (!select) {
+          select = document.createElement('select');
+          select.id = 'reasonInput';
+          reasonContainer.innerHTML = '';
+          reasonContainer.appendChild(select);
+        }
+        select.innerHTML = '<option value="">Sélectionnez une raison</option>';
+        const reasonsToUse = categoryInput === 'Rentrée' ? reasonsRentree : reasonsDepensesFixes;
+        reasonsToUse.forEach(reason => {
+          const option = document.createElement('option');
+          option.value = reason;
+          option.textContent = reason;
+          select.appendChild(option);
+        });
+      } else {
+        let textarea = reasonContainer.querySelector('textarea');
+        if (!textarea) {
+          textarea = document.createElement('textarea');
+          textarea.id = 'reasonInput';
+          textarea.placeholder = 'Pourquoi ?';
+          reasonContainer.innerHTML = '';
+          reasonContainer.appendChild(textarea);
+        }
+      }
+    }
+
+    function saveTransaction() {
+      const date = document.getElementById('dateInput').value;
+      const category = document.getElementById('categoryInput').value;
+      const reason = document.getElementById('reasonInput').value;
+      const amountStr = document.getElementById('amountInput').value;
+      const amount = parseFloat(amountStr.replace(',', '.')) || 0;
+      if (!date || !category || !reason || amount <= 0) {
+        alert('Veuillez remplir tous les champs correctement.');
+        return;
+      }
+      const yearMonth = date.slice(0, 7);
+      transactionsByMonth[yearMonth] = transactionsByMonth[yearMonth] || {};
+      transactionsByMonth[yearMonth][category] = transactionsByMonth[yearMonth][category] || [];
+      transactionsByMonth[yearMonth][category].push({ date, reason, amount });
+      dataByMonth[yearMonth] = dataByMonth[yearMonth] || {};
+      dataByMonth[yearMonth][category] = (dataByMonth[yearMonth][category] || 0) + amount;
+      saveData();
+      updateBalances();
+      toggleTransactionPopup();
+      showSuccessMessage();
+      renderMonths();
+    }
+
+    function updateBalances() {
+      let totalRentree = 0;
+      let totalDepenses = 0;
+      Object.keys(dataByMonth).forEach(monthKey => {
+        const data = dataByMonth[monthKey];
+        totalRentree += data['Rentrée'] || 0;
+        totalDepenses += (data['Dépenses fixes'] || 0) + (data['Courses'] || 0) + (data['Extra'] || 0) + (data['Cadeau'] || 0) +
+                         (data['Payé avec épargne Jordan'] || 0) + (data['Payé avec épargne Deborah'] || 0) + (data['Payé avec épargne Commun'] || 0);
+      });
+      const balanceCourant = totalRentree - totalDepenses;
+      document.getElementById('balanceCourant').textContent = `${balanceCourant.toFixed(2)}€`;
+      let totalEpargneDeborah = initialBalances['Épargne Deborah'] || 0;
+      let totalEpargneJordan = initialBalances['Épargne Jordan'] || 0;
+      let totalEpargneCommun = initialBalances['Épargne Commun'] || 0;
+      Object.keys(dataByMonth).forEach(monthKey => {
+        const data = dataByMonth[monthKey];
+        totalEpargneDeborah += (data['Épargne Deborah'] || 0) - (data['Payé avec épargne Deborah'] || 0);
+        totalEpargneJordan += (data['Épargne Jordan'] || 0) - (data['Payé avec épargne Jordan'] || 0);
+        totalEpargneCommun += (data['Épargne Commun'] || 0) - (data['Payé avec épargne Commun'] || 0);
+      });
+      document.getElementById('balanceEpargneDeborah').textContent = `${totalEpargneDeborah.toFixed(2)}€`;
+      document.getElementById('balanceEpargneJordan').textContent = `${totalEpargneJordan.toFixed(2)}€`;
+      document.getElementById('balanceEpargneCommun').textContent = `${totalEpargneCommun.toFixed(2)}€`;
+    }
+
+    function addReason(categoryType) {
+      const inputId = categoryType === 'rentree' ? 'newReasonRentreeInput' : 'newReasonDepensesFixesInput';
+      const reason = document.getElementById(inputId).value.trim();
+      if (!reason) {
+        alert('Veuillez entrer une raison valide.');
+        return;
+      }
+      const reasonsList = categoryType === 'rentree' ? reasonsRentree : reasonsDepensesFixes;
+      if (!reasonsList.includes(reason)) {
+        reasonsList.push(reason);
+        saveData();
+        updateReasonLists();
+        document.getElementById(inputId).value = '';
+        if (!document.getElementById('parametres').classList.contains('hidden')) updateReasonField();
+      } else {
+        alert('Cette raison existe déjà.');
+      }
+    }
+
+    function updateReasonLists() {
+      const rentreeList = document.getElementById('reasonListRentree');
+      const depensesFixesList = document.getElementById('reasonListDepensesFixes');
+      rentreeList.innerHTML = '';
+      depensesFixesList.innerHTML = '';
+      reasonsRentree.forEach(reason => {
+        const li = document.createElement('li');
+        li.className = 'reason-item';
+        li.innerHTML = `${reason} <span class="delete-btn" onclick="deleteReason('rentree', '${reason}')">✖</span>`;
+        rentreeList.appendChild(li);
+      });
+      reasonsDepensesFixes.forEach(reason => {
+        const li = document.createElement('li');
+        li.className = 'reason-item';
+        li.innerHTML = `${reason} <span class="delete-btn" onclick="deleteReason('depensesFixes', '${reason}')">✖</span>`;
+        depensesFixesList.appendChild(li);
+      });
+    }
+
+    function saveInitialBalances() {
+      const initialEpargneJordan = parseFloat(document.getElementById('initialEpargneJordan').value.replace(',', '.')) || 0;
+      const initialEpargneDeborah = parseFloat(document.getElementById('initialEpargneDeborah').value.replace(',', '.')) || 0;
+      const initialEpargneCommun = parseFloat(document.getElementById('initialEpargneCommun').value.replace(',', '.')) || 0;
+      initialBalances['Épargne Jordan'] = initialEpargneJordan;
+      initialBalances['Épargne Deborah'] = initialEpargneDeborah;
+      initialBalances['Épargne Commun'] = initialEpargneCommun;
+      saveData();
+      updateBalances();
+      showSuccessMessage();
+    }
+
+    function showSuccessMessage() {
+      const successMessage = document.getElementById('successMessage');
+      successMessage.classList.add('visible');
+      setTimeout(() => {
+        successMessage.classList.remove('visible');
+      }, 2000);
+    }
+
+    // Ajout des gestionnaires d'événements tactiles pour le clavier numérique
+    function setupNumericKeyboard() {
+      const keys = document.querySelectorAll('.numeric-key');
+      keys.forEach(key => {
+        // Supprimer tout gestionnaire existant pour éviter les doublons
+        key.removeEventListener('click', handleNumericKey);
+        key.removeEventListener('touchstart', handleNumericKey);
+        
+        // Ajouter les gestionnaires click et touchstart
+        key.addEventListener('click', handleNumericKey);
+        key.addEventListener('touchstart', handleNumericKey, { passive: false });
+      });
+    }
+
+    function handleNumericKey(event) {
+      event.preventDefault(); // Empêche le comportement par défaut sur iOS
+      const value = event.target.getAttribute('data-value');
+      if (value === 'C') {
+        clearDisplay();
+      } else {
+        addToDisplay(value);
+      }
+    }
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      showPage('accueil', 'Accueil');
+      setupNumericKeyboard(); // Configure les gestionnaires du clavier numérique
+    });
+
+    // Re-configurer les gestionnaires après chaque ouverture du clavier
+    document.getElementById('numericKeyboardPopup').addEventListener('transitionend', () => {
+      if (document.getElementById('numericKeyboardPopup').style.display === 'flex') {
+        setupNumericKeyboard();
+      }
+    });
+  </script>
+</body>
+</html>
